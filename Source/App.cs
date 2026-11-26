@@ -20,6 +20,14 @@ namespace ZenSnip
         private NotifyIcon _trayIcon;
         private HwndSource _msgWindow;
         private HudNotification _hud;
+        private ToolStripMenuItem _authorItem;
+        private ToolStripMenuItem _snipItem;
+        private ToolStripMenuItem _colorItem;
+        private ToolStripMenuItem _langItem;
+        private ToolStripMenuItem _devProfileItem;
+        private ToolStripMenuItem _projectRepoItem;
+        private ToolStripMenuItem _aboutItem;
+        private ToolStripMenuItem _exitItem;
 
         private const int HK_SNIP = 7001;
         private const int HK_COLOR = 7002;
@@ -33,7 +41,9 @@ namespace ZenSnip
             if (!createdNew)
             {
                 System.Windows.MessageBox.Show(
-                    "Zen Snip & OCR zaten arka planda çalışıyor!\n\n• Ekrandan yazı kopyalamak için: Ctrl + Shift + S\n• Renk kodu seçmek için: Ctrl + Shift + C\n\nGeliştirici: Serkan ŞENTÜRK",
+                    Lang.T(
+                        "Zen Snip & OCR is already running in the background!\n\n• Extract text from screen: Ctrl + Shift + S\n• Pick pixel color code: Ctrl + Shift + C\n\nDeveloper: Serkan ŞENTÜRK",
+                        "Zen Snip & OCR zaten arka planda çalışıyor!\n\n• Ekrandan yazı kopyalamak için: Ctrl + Shift + S\n• Renk kodu seçmek için: Ctrl + Shift + C\n\nGeliştirici: Serkan ŞENTÜRK"),
                     "Zen Snip & OCR",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -135,65 +145,116 @@ namespace ZenSnip
             titleItem.Enabled = false;
             menu.Items.Add(titleItem);
 
-            ToolStripMenuItem authorItem = new ToolStripMenuItem("👤 Geliştirici: Serkan ŞENTÜRK");
-            authorItem.Font = new System.Drawing.Font(authorItem.Font.FontFamily, 8.5f, System.Drawing.FontStyle.Italic);
-            authorItem.Enabled = false;
-            menu.Items.Add(authorItem);
+            _authorItem = new ToolStripMenuItem();
+            _authorItem.Font = new System.Drawing.Font(_authorItem.Font.FontFamily, 8.5f, System.Drawing.FontStyle.Italic);
+            _authorItem.Enabled = false;
+            menu.Items.Add(_authorItem);
 
             menu.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem snipItem = new ToolStripMenuItem("✂️ Ekran Alıntısı & Yazı Kopyala (Ctrl+Shift+S)");
-            snipItem.Click += (s, e) => StartSnip(false);
-            menu.Items.Add(snipItem);
+            _snipItem = new ToolStripMenuItem();
+            _snipItem.Click += (s, e) => StartSnip(false);
+            menu.Items.Add(_snipItem);
 
-            ToolStripMenuItem colorItem = new ToolStripMenuItem("🎨 Renk Damlalığı / Picker (Ctrl+Shift+C)");
-            colorItem.Click += (s, e) => StartSnip(true);
-            menu.Items.Add(colorItem);
+            _colorItem = new ToolStripMenuItem();
+            _colorItem.Click += (s, e) => StartSnip(true);
+            menu.Items.Add(_colorItem);
 
             menu.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem devProfileItem = new ToolStripMenuItem("🌐 Geliştirici Sayfası (GitHub)");
-            devProfileItem.Click += (s, e) =>
+            _langItem = new ToolStripMenuItem();
+            _langItem.Click += (s, e) =>
+            {
+                Lang.Toggle();
+                UpdateTrayLanguage();
+                if (_hud != null)
+                {
+                    _hud.ShowHud(
+                        Lang.T("🌐 Language switched to English (EN)", "🌐 Dil Türkçe olarak değiştirildi (TR)"),
+                        System.Windows.Media.Color.FromRgb(0, 230, 190));
+                }
+            };
+            menu.Items.Add(_langItem);
+
+            menu.Items.Add(new ToolStripSeparator());
+
+            _devProfileItem = new ToolStripMenuItem();
+            _devProfileItem.Click += (s, e) =>
             {
                 try { Process.Start(new ProcessStartInfo("https://github.com/836982756578") { UseShellExecute = true }); } catch { }
             };
-            menu.Items.Add(devProfileItem);
+            menu.Items.Add(_devProfileItem);
 
-            ToolStripMenuItem projectRepoItem = new ToolStripMenuItem("⭐ Zen Snip GitHub");
-            projectRepoItem.Click += (s, e) =>
+            _projectRepoItem = new ToolStripMenuItem();
+            _projectRepoItem.Click += (s, e) =>
             {
                 try { Process.Start(new ProcessStartInfo("https://github.com/836982756578/Zen-SnipOCR") { UseShellExecute = true }); } catch { }
             };
-            menu.Items.Add(projectRepoItem);
+            menu.Items.Add(_projectRepoItem);
 
-            ToolStripMenuItem aboutItem = new ToolStripMenuItem("ℹ️ Zen Snip Hakkında");
-            aboutItem.Click += (s, e) =>
+            _aboutItem = new ToolStripMenuItem();
+            _aboutItem.Click += (s, e) =>
             {
                 System.Windows.MessageBox.Show(
-                    "Zen Snip & OCR v1.0.0\n\n" +
-                    "🌟 Geliştirici: Serkan ŞENTÜRK\n" +
-                    "Telif Hakkı: © 2026 Serkan ŞENTÜRK. Tüm Hakları Saklıdır.\n\n" +
-                    "Ekrandan kopyalanamayan resim, video ve PDF yazılarının üzerine\n" +
-                    "dikdörtgen çizerek metin olarak kopyalamanızı (OCR) ve piksel renk\n" +
-                    "kodlarını (HEX/RGB) tek tıkla almanızı sağlar.\n\n" +
-                    "• 100% Yerel ve Çevrimdışı Türkçe OCR Desteği\n" +
-                    "• Ctrl + Shift + S: Ekrandan Yazı ve Resim Kopyala\n" +
-                    "• Ctrl + Shift + C: Renk Damlalığı (HEX/RGB)\n" +
-                    "• Ultra Düşük Bellek (~2 MB RAM) ve Taşınabilir\n\n" +
-                    "GitHub: https://github.com/836982756578/Zen-SnipOCR",
-                    "Zen Snip Hakkında",
+                    Lang.T(
+                        "Zen Snip & OCR v1.0.0\n\n" +
+                        "🌟 Developer: Serkan ŞENTÜRK\n" +
+                        "Copyright: © 2026 Serkan ŞENTÜRK. All Rights Reserved.\n\n" +
+                        "Draw a rectangle over any uncopyable text in images, videos, or PDFs\n" +
+                        "to extract text to your clipboard (offline OCR), or pick any pixel's\n" +
+                        "HEX/RGB color code in one click.\n\n" +
+                        "• 100% Local & Offline Windows OCR Engine\n" +
+                        "• Ctrl + Shift + S: Screen Snip & OCR Text Copy\n" +
+                        "• Ctrl + Shift + C: Pixel Color Picker (HEX/RGB)\n" +
+                        "• Built-in English & Turkish (EN / TR) Interface\n" +
+                        "• Ultra Lightweight (~2 MB RAM) & Portable\n\n" +
+                        "GitHub: https://github.com/836982756578/Zen-SnipOCR",
+                        "Zen Snip & OCR v1.0.0\n\n" +
+                        "🌟 Geliştirici: Serkan ŞENTÜRK\n" +
+                        "Telif Hakkı: © 2026 Serkan ŞENTÜRK. Tüm Hakları Saklıdır.\n\n" +
+                        "Ekrandan kopyalanamayan resim, video ve PDF yazılarının üzerine\n" +
+                        "dikdörtgen çizerek metin olarak kopyalamanızı (OCR) ve piksel renk\n" +
+                        "kodlarını (HEX/RGB) tek tıkla almanızı sağlar.\n\n" +
+                        "• %100 Yerel ve Çevrimdışı Windows OCR Desteği\n" +
+                        "• Ctrl + Shift + S: Ekrandan Yazı ve Resim Kopyala\n" +
+                        "• Ctrl + Shift + C: Renk Damlalığı (HEX/RGB)\n" +
+                        "• Dahili İngilizce ve Türkçe (EN / TR) Arayüz\n" +
+                        "• Ultra Düşük Bellek (~2 MB RAM) ve Taşınabilir\n\n" +
+                        "GitHub: https://github.com/836982756578/Zen-SnipOCR"),
+                    Lang.T("About Zen Snip & OCR", "Zen Snip Hakkında"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             };
-            menu.Items.Add(aboutItem);
+            menu.Items.Add(_aboutItem);
 
             menu.Items.Add(new ToolStripSeparator());
 
-            ToolStripMenuItem exitItem = new ToolStripMenuItem("🚪 Çıkış");
-            exitItem.Click += (s, e) => ExitApplication();
-            menu.Items.Add(exitItem);
+            _exitItem = new ToolStripMenuItem();
+            _exitItem.Click += (s, e) => ExitApplication();
+            menu.Items.Add(_exitItem);
 
+            UpdateTrayLanguage();
             _trayIcon.ContextMenuStrip = menu;
+        }
+
+        private void UpdateTrayLanguage()
+        {
+            if (_authorItem != null)
+                _authorItem.Text = Lang.T("👤 Developer: Serkan ŞENTÜRK", "👤 Geliştirici: Serkan ŞENTÜRK");
+            if (_snipItem != null)
+                _snipItem.Text = Lang.T("✂️ Screen Snip & Copy Text (Ctrl+Shift+S)", "✂️ Ekran Alıntısı & Yazı Kopyala (Ctrl+Shift+S)");
+            if (_colorItem != null)
+                _colorItem.Text = Lang.T("🎨 Color Picker / Eyedropper (Ctrl+Shift+C)", "🎨 Renk Damlalığı / Picker (Ctrl+Shift+C)");
+            if (_langItem != null)
+                _langItem.Text = Lang.T("🌐 Language: EN / TR (Switch to Türkçe)", "🌐 Dil: TR / EN (Switch to English)");
+            if (_devProfileItem != null)
+                _devProfileItem.Text = Lang.T("🌐 Developer Profile (GitHub)", "🌐 Geliştirici Sayfası (GitHub)");
+            if (_projectRepoItem != null)
+                _projectRepoItem.Text = Lang.T("⭐ Zen Snip GitHub Repository", "⭐ Zen Snip GitHub");
+            if (_aboutItem != null)
+                _aboutItem.Text = Lang.T("ℹ️ About Zen Snip & OCR", "ℹ️ Zen Snip Hakkında");
+            if (_exitItem != null)
+                _exitItem.Text = Lang.T("🚪 Exit", "🚪 Çıkış");
         }
 
         private System.Drawing.Icon LoadAppIcon()

@@ -149,7 +149,7 @@ namespace ZenSnip
             }
             else
             {
-                _magnifierText.Text = "Alanı seçmek için sürükleyin";
+                _magnifierText.Text = Lang.T("Drag to select area (Esc to cancel)", "Alanı seçmek için sürükleyin (Esc: iptal)");
             }
         }
 
@@ -168,7 +168,7 @@ namespace ZenSnip
                     try { System.Windows.Clipboard.SetText(hex); } catch { }
 
                     Close();
-                    _onCompleted("🎨 Renk Kopyalandı: " + hex, System.Windows.Media.Color.FromRgb(c.R, c.G, c.B));
+                    _onCompleted(Lang.T("🎨 Color Copied: ", "🎨 Renk Kopyalandı: ") + hex, System.Windows.Media.Color.FromRgb(c.R, c.G, c.B));
                     return;
                 }
 
@@ -233,11 +233,11 @@ namespace ZenSnip
                                 string snippet = recognized.Replace("\r", " ").Replace("\n", " ").Trim();
                                 if (snippet.Length > 36) snippet = snippet.Substring(0, 33) + "...";
 
-                                _onCompleted("📋 Yazı Kopyalandı: \"" + snippet + "\"", System.Windows.Media.Color.FromRgb(0, 230, 190));
+                                _onCompleted(Lang.T("📋 Text Copied: \"", "📋 Yazı Kopyalandı: \"") + snippet + "\"", System.Windows.Media.Color.FromRgb(0, 230, 190));
                             }
                             else
                             {
-                                _onCompleted("📷 Ekran Görüntüsü Panoya Kopyalandı", System.Windows.Media.Color.FromRgb(90, 180, 255));
+                                _onCompleted(Lang.T("📷 Screenshot Copied to Clipboard", "📷 Ekran Görüntüsü Panoya Kopyalandı"), System.Windows.Media.Color.FromRgb(90, 180, 255));
                             }
                         }));
                     }
